@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Grade Tracker</title>
+  <style>
+    :root {
+      --bg: #f0f2f5;
+      --surface: #fff;
+      --surface-hover: #f8fafc;
+      --border: #e2e8f0;
+      --border-light: #f1f5f9;
+      --text: #0f172a;
+      --text-secondary: #64748b;
+      --text-muted: #94a3b8;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-light: #eef2ff;
+      --danger: #ef4444;
+      --danger-light: #fef2f2;
+      --pass: #059669;
+      --pass-light: #ecfdf5;
+      --fail: #dc2626;
+      --fail-light: #fef2f2;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+      --shadow-lg: 0 4px 24px rgba(0, 0, 0, 0.10);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --a-color: #059669;
+      --b-color: #2563eb;
+      --c-color: #ca8a04;
+      --d-color: #ea580c;
+      --f-color: #dc2626;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --surface-hover: #334155;
+        --border: #334155;
+        --border-light: #1e293b;
+        --text: #f1f5f9;
+        --text-secondary: #94a3b8;
+        --text-muted: #64748b;
+        --primary-light: #1e1b4b;
+        --danger-light: #450a0a;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2);
+        --shadow-lg: 0 4px 24px rgba(0, 0, 0, 0.5);
+      }
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, sans-serif;
+      background: var(--bg);
+      display: flex;
+      justify-content: center;
+      padding: 40px 16px;
+      min-height: 100vh;
+      color: var(--text);
+      transition: background 0.3s, color 0.3s;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 600px;
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 32px;
+      box-shadow: var(--shadow-lg);
+      align-self: flex-start;
+      transition: background 0.3s, box-shadow 0.3s;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .header h1 {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, var(--primary), #7c3aed);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      transition: all 0.2s;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+      border-color: var(--text-muted);
+    }
+
+    .form-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .form-row input {
+      flex: 1;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      outline: none;
+      background: var(--surface);
+      color: var(--text);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-row input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+    }
+
+    .form-row input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .form-row input.error {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
+    }
+
+    .form-row button {
+      padding: 10px 24px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      white-space: nowrap;
+    }
+
+    .form-row button:hover {
+      background: var(--primary-hover);
+    }
+
+    .form-row button:active {
+      transform: scale(0.97);
+    }
+
+    .form-row button:disabled {
+      background: var(--text-muted);
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .controls .count {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .controls .count strong {
+      color: var(--text);
+    }
+
+    .sort-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sort-group label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .sort-group select {
+      padding: 4px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 12px;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .sort-group select:focus {
+      border-color: var(--primary);
+    }
+
+    .empty-msg {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 48px 0;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .empty-msg .icon {
+      font-size: 40px;
+      display: block;
+      margin-bottom: 12px;
+    }
+
+    .grade-list {
+      list-style: none;
+      margin-bottom: 20px;
+      max-height: 420px;
+      overflow-y: auto;
+    }
+
+    .grade-list::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .grade-list::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .grade-list::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 4px;
+    }
+
+    .grade-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      transition: background 0.2s, transform 0.15s, opacity 0.15s;
+      animation: slideIn 0.25s ease-out;
+    }
+
+    .grade-item:hover {
+      background: var(--surface-hover);
+    }
+
+    .grade-item.removing {
+      transform: translateX(40px);
+      opacity: 0;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .grade-item .info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .grade-item .course {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .grade-item .course-input {
+      font: inherit;
+      font-weight: 600;
+      font-size: 14px;
+      border: 1px solid var(--primary);
+      border-radius: 4px;
+      padding: 2px 6px;
+      outline: none;
+      background: var(--surface);
+      color: var(--text);
+      width: 100%;
+      max-width: 200px;
+    }
+
+    .grade-item .score-badge {
+      font-weight: 700;
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      min-width: 36px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .grade-item .score-edit {
+      width: 56px;
+      font: inherit;
+      font-weight: 700;
+      font-size: 12px;
+      text-align: center;
+      border: 1px solid var(--primary);
+      border-radius: 4px;
+      padding: 2px 4px;
+      outline: none;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .grade-item .letter {
+      font-size: 11px;
+      font-weight: 700;
+      width: 22px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .grade-item .actions {
+      display: flex;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .grade-item .edit-btn,
+    .grade-item .remove-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+      transition: background 0.2s;
+      font-size: 15px;
+      line-height: 1;
+      color: var(--text-muted);
+    }
+
+    .grade-item .edit-btn:hover {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .grade-item .remove-btn:hover {
+      background: var(--danger-light);
+      color: var(--danger);
+    }
+
+    .grade-item .save-btn,
+    .grade-item .cancel-btn {
+      padding: 4px 10px;
+      border: none;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .grade-item .save-btn {
+      background: var(--primary);
+      color: white;
+    }
+
+    .grade-item .save-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .grade-item .cancel-btn {
+      background: var(--border);
+      color: var(--text-secondary);
+    }
+
+    .grade-item .cancel-btn:hover {
+      background: var(--text-muted);
+      color: white;
+    }
+
+    .score-A {
+      background: var(--pass-light);
+      color: var(--a-color);
+    }
+
+    .score-B {
+      background: #eff6ff;
+      color: var(--b-color);
+    }
+
+    .score-C {
+      background: #fefce8;
+      color: var(--c-color);
+    }
+
+    .score-D {
+      background: #fff7ed;
+      color: var(--d-color);
+    }
+
+    .score-F {
+      background: var(--fail-light);
+      color: var(--f-color);
+    }
+
+    .letter-A {
+      color: var(--a-color);
+    }
+
+    .letter-B {
+      color: var(--b-color);
+    }
+
+    .letter-C {
+      color: var(--c-color);
+    }
+
+    .letter-D {
+      color: var(--d-color);
+    }
+
+    .letter-F {
+      color: var(--f-color);
+    }
+
+    .summary {
+      background: var(--surface-hover);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      transition: background 0.3s, border-color 0.3s;
+    }
+
+    .summary-main {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .summary .label {
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .summary .avg-value {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      transition: color 0.3s;
+    }
+
+    .summary .avg-value.pass {
+      color: var(--pass);
+    }
+
+    .summary .avg-value.fail {
+      color: var(--fail);
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 6px;
+      background: var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.4s ease, background 0.3s;
+    }
+
+    .bar-fill.pass {
+      background: var(--pass);
+    }
+
+    .bar-fill.fail {
+      background: var(--fail);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .stat {
+      text-align: center;
+      padding: 6px 4px;
+      border-radius: 6px;
+    }
+
+    .stat .num {
+      font-size: 18px;
+      font-weight: 700;
+      display: block;
+      color: var(--text);
+    }
+
+    .stat .lbl {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .clear-btn {
+      display: block;
+      width: 100%;
+      margin-top: 16px;
+      padding: 10px;
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .clear-btn:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+      background: var(--danger-light);
+    }
+
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: var(--text);
+      color: var(--bg);
+      padding: 10px 20px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      animation: toastIn 0.3s ease-out;
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toast a {
+      color: var(--primary);
+      text-decoration: underline;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .toast a:hover {
+      color: var(--primary-hover);
+    }
+
+    @keyframes toastIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes toastOut {
+      from {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      to {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+    }
+
+    .toast.out {
+      animation: toastOut 0.2s ease-in forwards;
+    }
+
+    @media (max-width: 500px) {
+      .container {
+        padding: 20px 16px;
+        border-radius: 0;
+      }
+
+      .header h1 {
+        font-size: 18px;
+      }
+
+      .form-row input {
+        font-size: 16px;
+      }
+
+      .stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .summary .avg-value {
+        font-size: 26px;
+      }
+
+      .grade-item {
+        padding: 8px 8px;
+      }
+
+      .grade-item .course {
+        font-size: 13px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Grade Tracker</h1>
+      <div class="header-actions">
+        <button class="icon-btn" id="sort-btn" title="Sort options (current: date)">&#8645;</button>
+        <button class="icon-btn" id="clear-btn" title="Clear all grades">&#128465;</button>
+      </div>
+    </div>
+
+    <form id="grade-form" class="form-row" autocomplete="off">
+      <input type="text" id="course-input" placeholder="Course name" required>
+      <input type="number" id="score-input" placeholder="Score" min="0" max="100" required>
+      <button type="submit">+ Add</button>
+    </form>
+
+    <div class="controls">
+      <span class="count" id="count-display">0 courses</span>
+      <div class="sort-group">
+        <label for="sort-select">Sort</label>
+        <select id="sort-select">
+          <option value="newest">Newest</option>
+          <option value="oldest">Oldest</option>
+          <option value="a-z">A-Z</option>
+          <option value="z-a">Z-A</option>
+          <option value="score-high">Score &#8595;</option>
+          <option value="score-low">Score &#8593;</option>
+        </select>
+      </div>
+    </div>
+
+    <ul id="grade-list" class="grade-list"></ul>
+
+    <div class="summary">
+      <div class="summary-main">
+        <span class="label">Average</span>
+        <span id="average-display" class="avg-value">--</span>
+      </div>
+      <div class="bar-track">
+        <div id="avg-bar" class="bar-fill" style="width:0%"></div>
+      </div>
+      <div id="stats-area" class="stats"></div>
+    </div>
+
+    <button class="clear-btn" id="clear-all-btn">Clear All Grades</button>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script>
+    const STORAGE_KEY = 'gradeTracker_grades';
+
+    function getLetter(score) {
+      if (score >= 90) return 'A';
+      if (score >= 80) return 'B';
+      if (score >= 70) return 'C';
+      if (score >= 60) return 'D';
+      return 'F';
+    }
+
+    function getScoreClass(score) {
+      return 'score-' + getLetter(score);
+    }
+
+    function getAvgColorClass(value) {
+      if (value >= 50) return 'pass';
+      return 'fail';
+    }
+
+    let grades = loadGrades();
+    let sortBy = 'newest';
+    let removedStack = [];
+
+    const form = document.getElementById('grade-form');
+    const courseInput = document.getElementById('course-input');
+    const scoreInput = document.getElementById('score-input');
+    const list = document.getElementById('grade-list');
+    const avgDisplay = document.getElementById('average-display');
+    const avgBar = document.getElementById('avg-bar');
+    const countDisplay = document.getElementById('count-display');
+    const statsArea = document.getElementById('stats-area');
+    const sortSelect = document.getElementById('sort-select');
+    const clearAllBtn = document.getElementById('clear-all-btn');
+
+    function loadGrades() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (_) { }
+      return [];
+    }
+
+    function saveGrades() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(grades));
+    }
+
+    function getSorted() {
+      const copy = [...grades];
+      switch (sortBy) {
+        case 'oldest': return copy;
+        case 'newest': return copy.reverse();
+        case 'a-z': return copy.sort((a, b) => a.course.localeCompare(b.course));
+        case 'z-a': return copy.sort((a, b) => b.course.localeCompare(a.course));
+        case 'score-high': return copy.sort((a, b) => b.score - a.score);
+        case 'score-low': return copy.sort((a, b) => a.score - b.score);
+        default: return copy;
+      }
+    }
+
+    function updateUI() {
+      const sorted = getSorted();
+
+      if (grades.length === 0) {
+        list.innerHTML = `<li class="empty-msg"><span class="icon">&#128218;</span>No courses yet.<br>Add your first grade above!</li>`;
+        avgDisplay.textContent = '--';
+        avgDisplay.className = 'avg-value';
+        avgBar.style.width = '0%';
+        avgBar.className = 'bar-fill';
+        countDisplay.textContent = '0 courses';
+        statsArea.innerHTML = '';
+        return;
+      }
+
+      list.innerHTML = sorted.map((g, idx) => {
+        const realIdx = grades.indexOf(g);
+        const letter = getLetter(g.score);
+        const scoreClass = getScoreClass(g.score);
+        return `<li class="grade-item" data-index="${realIdx}">
+        <div class="info">
+          <span class="letter letter-${letter}">${letter}</span>
+          <span class="course">${escapeHtml(g.course)}</span>
+          <span class="score-badge ${scoreClass}">${g.score}</span>
+        </div>
+        <div class="actions">
+          <button class="edit-btn" data-index="${realIdx}" title="Edit">&#9998;</button>
+          <button class="remove-btn" data-index="${realIdx}" title="Remove">&times;</button>
+        </div>
+      </li>`;
+      }).join('');
+
+      const sum = grades.reduce((a, g) => a + g.score, 0);
+      const avg = sum / grades.length;
+
+      avgDisplay.textContent = avg.toFixed(1);
+      avgDisplay.className = 'avg-value ' + getAvgColorClass(avg);
+      avgBar.style.width = avg + '%';
+      avgBar.className = 'bar-fill ' + getAvgColorClass(avg);
+
+      countDisplay.textContent = grades.length + ' course' + (grades.length !== 1 ? 's' : '');
+
+      const high = Math.max(...grades.map(g => g.score));
+      const low = Math.min(...grades.map(g => g.score));
+      const passing = grades.filter(g => g.score >= 50).length;
+      const fails = grades.length - passing;
+      const distribution = { A: 0, B: 0, C: 0, D: 0, F: 0 };
+      grades.forEach(g => distribution[getLetter(g.score)]++);
+
+      statsArea.innerHTML = `
+      <div class="stat"><span class="num">${high}</span><span class="lbl">Highest</span></div>
+      <div class="stat"><span class="num">${low}</span><span class="lbl">Lowest</span></div>
+      <div class="stat"><span class="num">${passing}</span><span class="lbl">Passing</span></div>
+      <div class="stat"><span class="num">${fails}</span><span class="lbl">Failing</span></div>
+    `;
+    }
+
+    function escapeHtml(text) {
+      const d = document.createElement('div');
+      d.textContent = text;
+      return d.innerHTML;
+    }
+
+    function showToast(message, actionLabel, actionFn) {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.innerHTML = message;
+      if (actionLabel && actionFn) {
+        const a = document.createElement('a');
+        a.textContent = actionLabel;
+        a.addEventListener('click', () => {
+          actionFn();
+          el.classList.add('out');
+          setTimeout(() => el.remove(), 250);
+        });
+        el.appendChild(a);
+      }
+      container.appendChild(el);
+      setTimeout(() => {
+        el.classList.add('out');
+        setTimeout(() => el.remove(), 250);
+      }, 3500);
+    }
+
+    function validateAndAdd(course, score) {
+      if (!course) {
+        courseInput.classList.add('error');
+        setTimeout(() => courseInput.classList.remove('error'), 600);
+        courseInput.focus();
+        return false;
+      }
+      if (isNaN(score) || score < 0 || score > 100) {
+        scoreInput.classList.add('error');
+        setTimeout(() => scoreInput.classList.remove('error'), 600);
+        scoreInput.focus();
+        return false;
+      }
+      grades.push({ course, score });
+      saveGrades();
+      updateUI();
+      showToast(`Added "${course}" (${score})`);
+      return true;
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const course = courseInput.value.trim();
+      const score = parseInt(scoreInput.value, 10);
+      if (validateAndAdd(course, score)) {
+        courseInput.value = '';
+        scoreInput.value = '';
+        courseInput.focus();
+      }
+    });
+
+    list.addEventListener('click', (e) => {
+      const btn = e.target.closest('.remove-btn');
+      const editBtn = e.target.closest('.edit-btn');
+
+      if (btn) {
+        const idx = parseInt(btn.dataset.index, 10);
+        const removed = grades[idx];
+        grades.splice(idx, 1);
+        saveGrades();
+        updateUI();
+        showToast(`Removed "${removed.course}"`, 'Undo', () => {
+          grades.splice(idx, 0, removed);
+          saveGrades();
+          updateUI();
+          showToast(`Restored "${removed.course}"`);
+        });
+      }
+
+      if (editBtn) {
+        const idx = parseInt(editBtn.dataset.index, 10);
+        const g = grades[idx];
+        const item = editBtn.closest('.grade-item');
+        const infoDiv = item.querySelector('.info');
+        const origHTML = infoDiv.innerHTML;
+
+        const letter = getLetter(g.score);
+        const scoreClass = getScoreClass(g.score);
+
+        infoDiv.innerHTML = `
+        <span class="letter letter-${letter}">${letter}</span>
+        <input class="course-input" type="text" value="${escapeHtml(g.course)}" maxlength="100">
+        <input class="score-edit" type="number" value="${g.score}" min="0" max="100">
+      `;
+
+        const actionsDiv = item.querySelector('.actions');
+        actionsDiv.innerHTML = `
+        <button class="save-btn">Save</button>
+        <button class="cancel-btn">Cancel</button>
+      `;
+
+        const cInput = infoDiv.querySelector('.course-input');
+        const sInput = infoDiv.querySelector('.score-edit');
+        cInput.focus();
+        cInput.select();
+
+        function saveEdit() {
+          const newCourse = cInput.value.trim();
+          const newScore = parseInt(sInput.value, 10);
+          if (!newCourse || isNaN(newScore) || newScore < 0 || newScore > 100) {
+            showToast('Invalid input, edit cancelled');
+            cancelEdit();
+            return;
+          }
+          const old = { ...grades[idx] };
+          grades[idx] = { course: newCourse, score: newScore };
+          saveGrades();
+          updateUI();
+          showToast(`Updated "${old.course}" to "${newCourse}" (${old.score} &rarr; ${newScore})`);
+        }
+
+        function cancelEdit() {
+          updateUI();
+        }
+
+        actionsDiv.querySelector('.save-btn').addEventListener('click', saveEdit);
+        actionsDiv.querySelector('.cancel-btn').addEventListener('click', cancelEdit);
+
+        cInput.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Enter') { ev.preventDefault(); saveEdit(); }
+          if (ev.key === 'Escape') { ev.preventDefault(); cancelEdit(); }
+        });
+        sInput.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Enter') { ev.preventDefault(); saveEdit(); }
+          if (ev.key === 'Escape') { ev.preventDefault(); cancelEdit(); }
+        });
+      }
+    });
+
+    sortSelect.addEventListener('change', () => {
+      sortBy = sortSelect.value;
+      updateUI();
+    });
+
+    clearAllBtn.addEventListener('click', () => {
+      if (grades.length === 0) return;
+      if (!confirm('Remove all grades? This can be undone once.')) return;
+      const old = [...grades];
+      grades.length = 0;
+      saveGrades();
+      updateUI();
+      showToast('Cleared all grades', 'Undo', () => {
+        grades.push(...old);
+        saveGrades();
+        updateUI();
+        showToast('Restored all grades');
+      });
+    });
+
+    document.getElementById('sort-btn').addEventListener('click', () => {
+      const options = ['newest', 'oldest', 'a-z', 'z-a', 'score-high', 'score-low'];
+      const currentIdx = options.indexOf(sortBy);
+      sortBy = options[(currentIdx + 1) % options.length];
+      sortSelect.value = sortBy;
+      showToast('Sorted: ' + sortBy.replace('-', ' '));
+      updateUI();
+    });
+
+    scoreInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') form.dispatchEvent(new Event('submit'));
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        courseInput.value = '';
+        scoreInput.value = '';
+        courseInput.focus();
+      }
+    });
+
+    sortSelect.value = sortBy;
+    updateUI();
+  </script>
+</body>
+
+</html>
